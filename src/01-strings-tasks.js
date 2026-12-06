@@ -232,8 +232,26 @@ function getRectangleString(width, height) {
  *    => 'NOPQRSTUVWXYZABCDEFGHIJKLMnopqrstuvwxyzabcdefghijklm'
  *
  */
-function encodeToRot13(/* str */) {
-  throw new Error('Not implemented');
+function encodeToRot13(str) {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+  let result = '';
+
+  for (let i = 0; i < str.length; i += 1) {
+    const char = str[i];
+    const index = alphabet.indexOf(char);
+
+    if ((char >= 'A' && char <= 'M')
+        || (char >= 'a' && char <= 'm')) {
+      result += alphabet[index + 13];
+    } else if ((char >= 'N' && char <= 'Z')
+               || (char >= 'n' && char <= 'z')) {
+      result += alphabet[index - 13];
+    } else {
+      result += char;
+    }
+  }
+
+  return result;
 }
 
 /**
