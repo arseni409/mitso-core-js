@@ -77,8 +77,14 @@ function processAllPromises(array) {
  *    })
  *
  */
-function getFastestPromise(/* array */) {
-  throw new Error('Not implemented');
+function getFastestPromise(array) {
+  return Promise.any(array).catch((error) => {
+    if (error.errors.length === 0) {
+      throw error;
+    }
+
+    throw error.errors[0];
+  });
 }
 
 /**
