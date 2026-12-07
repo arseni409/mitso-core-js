@@ -521,8 +521,20 @@ function distinct(arr) {
  *    "Poland" => ["Lodz"]
  *   }
  */
-function group(/* array, keySelector, valueSelector */) {
-  throw new Error('Not implemented');
+function group(array, keySelector, valueSelector) {
+  const result = new Map();
+
+  array.map((item) => {
+    const key = keySelector(item);
+    const values = result.get(key) || [];
+
+    values.push(valueSelector(item));
+    result.set(key, values);
+
+    return result;
+  });
+
+  return result;
 }
 
 /**
