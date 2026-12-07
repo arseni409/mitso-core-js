@@ -128,8 +128,12 @@ function angleBetweenClockHands(date) {
  *    getDay(365, false) => "December, 31"
  *    getDay(366, true) => "December, 31"
  */
-function getDay(/* day, isLeap */) {
-  throw new Error('Not implemented');
+function getDay(day, isLeap) {
+  const year = isLeap ? 2020 : 2021;
+  const date = new Date(Date.UTC(year, 0, day));
+  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+  return `${months[date.getUTCMonth()]}, ${date.getUTCDate()}`;
 }
 
 module.exports = {
