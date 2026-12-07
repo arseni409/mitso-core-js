@@ -111,34 +111,62 @@ function fromJSON(proto, json) {
  *  For more examples see unit tests.
  */
 
-const cssSelectorBuilder = {
-  element(/* value */) {
-    throw new Error('Not implemented');
-  },
+function makeSelector(text = '', positions = []) {
+  function add(part, position, once = false) {
+    if (once && positions.includes(position)) {
+      throw new Error(
+        'Element, id and pseudo-element should not occur more then one time inside the selector',
+      );
+    }
 
-  id(/* value */) {
-    throw new Error('Not implemented');
-  },
+    const lastPosition = positions[positions.length - 1] || 0;
 
-  class(/* value */) {
-    throw new Error('Not implemented');
-  },
+    if (position < lastPosition) {
+      throw new Error(
+        'Selector parts should be arranged in the following order: element, id, class, attribute, pseudo-class, pseudo-element',
+      );
+    }
 
-  attr(/* value */) {
-    throw new Error('Not implemented');
-  },
+    return makeSelector(text + part, positions.concat(position));
+  }
 
-  pseudoClass(/* value */) {
-    throw new Error('Not implemented');
-  },
+  return {
+    element(value) {
+      return add(value, 1, true);
+    },
 
-  pseudoElement(/* value */) {
-    throw new Error('Not implemented');
-  },
+    id(value) {
+      return add(`#${value}`, 2, true);
+    },
 
-  combine(/* selector1, combinator, selector2 */) {
-    throw new Error('Not implemented');
-  },
+    class(value) {
+      return add(`.${value}`, 3);
+    },
+
+    attr(value) {
+      return add(`[${value}]`, 4);
+    },
+
+    pseudoClass(value) {
+      return add(`:${value}`, 5);
+    },
+
+    pseudoElement(value) {
+      return add(`::${value}`, 6, true);
+    },
+
+    stringify() {
+      return text;
+    },
+  };
+}
+
+const cssSelectorBuilder = makeSelector();
+
+cssSelectorBuilder.combine = function combine(first, combinator, second) {
+  return makeSelector(
+    `${first.stringify()} ${combinator} ${second.stringify()}`,
+  );
 };
 
 module.exports = {
